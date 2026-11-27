@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers | EduFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: #f4f6fb;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: #356df3;
+            color: white;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-secondary {
+            background: #eef2ff;
+            color: #1e40af;
+        }
+        .delete-btn {
+            background: #dc2626;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf2;
+        }
+        th { background: #f8fafc; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Teachers</h1>
+            <p>Manage faculty records and login accounts.</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a class="btn btn-secondary" href="{{ url_for('manage_teacher_assignments') }}">Class Assignments</a>
+            <a class="btn" href="{{ url_for('add_teacher') }}">+ Add Teacher</a>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Teacher Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Username</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for t in teachers %}
+                <tr>
+                    <td>{{ t.teacher_code or '-' }}</td>
+                    <td>{{ t.first_name }} {{ t.last_name }}</td>
+                    <td>{{ t.email }}</td>
+                    <td>{{ t.phone or '-' }}</td>
+                    <td>{{ t.username or 'No login' }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_teacher', id=t.id) }}"
+                              onsubmit="return confirm('Delete this teacher and their login account?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn delete-btn" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6">No teachers found.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,5 +1,6 @@
 Flask
 Flask-WTF
+Flask-Limiter
 mysql-connector-python
 python-dotenv
 cryptography

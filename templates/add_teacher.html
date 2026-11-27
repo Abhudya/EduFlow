@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow | Add Teacher</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202438;
+        }
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px #17203a0d;
+        }
+        h1 { margin-top: 0; }
+        label {
+            display: block;
+            margin: 16px 0 6px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce0ea;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #5265e8;
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .cancel {
+            background: #eef0f5;
+            color: #333;
+            margin-left: 8px;
+        }
+        .error {
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #b42318;
+        }
+        .success-box {
+            padding: 16px;
+            border-radius: 10px;
+            background: #ecfdf3;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Add New Teacher</h1>
+    <p>Create a faculty profile and login account.</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-box">
+            <strong>{{ success }}</strong><br>
+            Teacher Code: <code>{{ generated_teacher_code }}</code><br>
+            Username: <code>{{ generated_username }}</code><br>
+            Initial Password: <code>{{ generated_password }}</code>
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('add_teacher') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="teacher_code">Teacher Code (optional — auto-generated if blank)</label>
+        <input id="teacher_code" name="teacher_code" placeholder="e.g. TCH001">
+
+        <label for="first_name">First Name *</label>
+        <input id="first_name" name="first_name" required>
+
+        <label for="last_name">Last Name *</label>
+        <input id="last_name" name="last_name" required>
+
+        <label for="email">Email *</label>
+        <input id="email" type="email" name="email" required>
+
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" placeholder="Optional">
+
+        <button type="submit" class="btn">Create Teacher</button>
+        <a href="{{ url_for('teachers_list') }}" class="btn cancel">Back to Teachers</a>
+    </form>
+</div>
+</body>
+</html>

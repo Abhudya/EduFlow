@@ -52,8 +52,10 @@ function toggleSidebar() {
 // LOGOUT
 // ==========================================
 
-function logout() {
+function logout(targetUrl) {
 
-    window.location.href = "/logout";
+    const el = document.querySelector("[data-logout-url]");
+    const url = targetUrl || (el && el.getAttribute("data-logout-url")) || "/logout";
+    window.location.href = url;
 
 }

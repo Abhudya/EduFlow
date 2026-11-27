@@ -16,6 +16,11 @@
         <a href="{{ url_for('add_student') }}" class="add-student-button">
             <i class="fa-solid fa-plus"></i> Add Student
         </a>
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('export_students_csv', search=search, course=selected_course, year=selected_year, section=selected_section) }}" class="add-student-button">
+            Export CSV
+        </a>
+        {% endif %}
         
     </div>
 
@@ -56,6 +61,18 @@
     <div class="empty">
         <h2>No Students Found</h2>
         <p>Add your first student to get started.</p>
+    </div>
+    {% endif %}
+
+    {% if total_pages > 1 %}
+    <div style="margin: 16px 0; display: flex; gap: 12px; align-items: center;">
+        {% if page > 1 %}
+            <a href="{{ url_for('students', page=page-1, search=search, course=selected_course, year=selected_year, section=selected_section) }}">Previous</a>
+        {% endif %}
+        <span>Page {{ page }} of {{ total_pages }} ({{ total_students }} total)</span>
+        {% if page < total_pages %}
+            <a href="{{ url_for('students', page=page+1, search=search, course=selected_course, year=selected_year, section=selected_section) }}">Next</a>
+        {% endif %}
     </div>
     {% endif %}
 <form method="GET" action="{{ url_for('students') }}"

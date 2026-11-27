@@ -55,3 +55,14 @@ A role-based Flask + MySQL Student Management System supporting **Admin**, **Tea
 - Set all variables from `.env.example` in your hosting provider (Render, Railway, Fly.io, PythonAnywhere, or VPS) with `FLASK_DEBUG=false` and `SESSION_COOKIE_SECURE=true` over HTTPS.
 - Import `database.sql` into your managed MySQL database.
 - To connect EduFlow to your main website, point a subdomain (e.g., `eduflow.yourdomain.com`) to your hosted app and link to it from your site.
+
+## Project Structure & Testing
+
+- `app.py`: Flask application factory, security headers, CSRF, rate limiting, and error handlers (`403`, `404`, `429`, `500`).
+- `db.py` & `utils.py`: MySQL connection pooling, encryption, grading, and access-control helpers.
+- `routes/`: Modular route handlers (`auth.py`, `admin.py`, `academics.py`, `student.py`, `teacher.py`).
+- Run tests locally with:
+  ```bash
+  pip install -r requirements-dev.txt
+  pytest -v
+  ```

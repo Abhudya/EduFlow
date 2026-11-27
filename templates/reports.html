@@ -88,6 +88,10 @@
 <div class="container">
     <h1>Reports & Analytics</h1>
     <p>Overview of student records and academic performance.</p>
+    <p>
+        <a class="btn" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="btn" href="{{ url_for('export_reports_csv') }}">Export Reports CSV</a>
+    </p>
 
     <div class="summary">
         <div class="card">

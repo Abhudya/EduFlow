@@ -69,6 +69,10 @@
     <i class="fa-solid fa-chart-line"></i>
     <span>Reports & Analytics</span>
 </a>
+<a href="{{ url_for('teachers_list') }}" class="nav-item">
+    <i class="fa-solid fa-user-tie"></i>
+    <span>Teachers</span>
+</a>
 <a href="{{ url_for('manage_teacher_assignments') }}" class="nav-item">
     <i class="fa-solid fa-chalkboard-teacher"></i>
     <span>Teacher Assignments</span>
@@ -82,11 +86,11 @@
 <div class="help-icon">
 <i class="fa-solid fa-circle-info"></i>
 </div>
-<span>Need Help?</span> <a href="#">Contact Support</a>
+<span>Need Help?</span> <a href="{{ url_for('reports') }}">View System Reports</a>
 
 </div>
 
-<a href="{{ url_for('logout') }}" class="logout-btn">
+<a href="{{ url_for('logout') }}" data-logout-url="{{ url_for('logout') }}" class="logout-btn">
 <i class="fa-solid fa-right-from-bracket"></i>
 <span>Logout</span>
 </a>
@@ -185,11 +189,11 @@ STUDENTS
 </div>
 
 <div class="stat-value">
-0
+{{ student_count }}
 </div>
 
 <div class="stat-bottom">
-<span>No records yet</span>
+<span>Total enrolled students</span>
 </div>
 
 </div>
@@ -209,11 +213,11 @@ ATTENDANCE
 </div>
 
 <div class="stat-value">
-—
+{{ attendance_count }}
 </div>
 
 <div class="stat-bottom">
-<span>Data will appear after setup</span>
+<span>Total attendance records</span>
 </div>
 
 </div>
@@ -233,11 +237,11 @@ COURSES
 </div>
 
 <div class="stat-value">
-1
+{{ course_count }}
 </div>
 
 <div class="stat-bottom">
-<span>No courses added yet</span>
+<span>Active courses</span>
 </div>
 
 </div>
@@ -251,17 +255,17 @@ COURSES
 </div>
 
 <span class="stat-label">
-PERFORMANCE
+MARKS RECORDS
 </span>
 
 </div>
 
 <div class="stat-value">
-—
+{{ marks_count }}
 </div>
 
 <div class="stat-bottom">
-<span>No marks available</span>
+<span>Recorded exam scores</span>
 </div>
 
 </div>
@@ -335,7 +339,7 @@ Frequently used options
 
 <div class="quick-actions">
 
-<a href="#" class="quick-action">
+<a href="{{ url_for('add_student') }}" class="quick-action">
 
 <div class="quick-icon">
 <i class="fa-solid fa-user-plus"></i>
@@ -357,7 +361,7 @@ Register a new student
 
 </a>
 
-<a href="#" class="quick-action">
+<a href="{{ url_for('add_course') }}" class="quick-action">
 
 <div class="quick-icon">
 <i class="fa-solid fa-book"></i>
@@ -379,7 +383,7 @@ Create a new course
 
 </a>
 
-<a href="#" class="quick-action">
+<a href="{{ url_for('attendance') }}" class="quick-action">
 
 <div class="quick-icon">
 <i class="fa-solid fa-calendar-plus"></i>
@@ -401,7 +405,7 @@ Record student attendance
 
 </a>
 
-<a href="#" class="quick-action">
+<a href="{{ url_for('reports') }}" class="quick-action">
 
 <div class="quick-icon">
 <i class="fa-solid fa-file-lines"></i>
@@ -445,7 +449,7 @@ Recently added student records
 
 </div>
 
-<a href="#" class="view-all">
+<a href="{{ url_for('students') }}" class="view-all">
 
 View All
 
@@ -493,6 +497,18 @@ ACTION
 
 <tbody>
 
+{% if recent_students %}
+{% for s in recent_students %}
+<tr>
+<td>{{ s.first_name }} {{ s.last_name }}</td>
+<td>{{ s.student_id }}</td>
+<td>{{ s.course or '—' }}</td>
+<td>Year {{ s.year or '—' }}</td>
+<td>Active</td>
+<td><a href="{{ url_for('student_report', id=s.id) }}">View</a></td>
+</tr>
+{% endfor %}
+{% else %}
 <tr>
 
 <td colspan="6">
@@ -519,6 +535,7 @@ after they are added.
 </td>
 
 </tr>
+{% endif %}
 
 </tbody>
 
