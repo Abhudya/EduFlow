@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marks & Results | EduFlow</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: #356df3;
+            color: white;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf2;
+        }
+
+        th { background: #f8fafc; }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Marks & Results</h1>
+            <p>View student examination results and percentages.</p>
+        </div>
+        <a class="btn" href="{{ url_for('add_marks') }}">+ Add Marks</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Exam</th>
+                    <th>Obtained</th>
+                    <th>Maximum</th>
+                    <th>Percentage</th>
+                    <th>Exam Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for m in marks %}
+                <tr>
+                    <td>{{ m.student_code }}</td>
+                    <td>{{ m.first_name }} {{ m.last_name }}</td>
+                    <td>{{ m.course_code }} - {{ m.course_name }}</td>
+                    <td>{{ m.exam_name }}</td>
+                    <td>{{ m.marks_obtained }}</td>
+                    <td>{{ m.max_marks }}</td>
+                    <td>{{ m.percentage }}%</td>
+                    <td>{{ m.exam_date or '-' }}</td>
+                    <td>
+                        {% if session.get('role') == 'admin' %}
+                            <form method="POST"
+                                  action="{{ url_for('delete_marks', id=m.id) }}"
+                                  onsubmit="return confirm('Delete this marks record?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn delete-btn" type="submit">
+                                    Delete
+                                </button>
+                            </form>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="9">No marks records found.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | EduFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<div class="dashboard-container">
+
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+
+<div class="logo-icon">
+<i class="fa-solid fa-graduation-cap"></i>
+</div>
+
+<div class="logo-text">
+<h2>EduFlow</h2>
+<span>Student Management</span>
+</div>
+
+</div>
+
+<nav class="sidebar-nav">
+
+<p class="nav-title">MAIN MENU</p>
+
+<a href="{{ url_for('dashboard') }}" class="nav-item active">
+    <i class="fa-solid fa-chart-pie"></i>
+    <span>Dashboard</span>
+</a>
+
+<a href="{{ url_for('students') }}" class="nav-item">
+    <i class="fa-solid fa-user-graduate"></i>
+    <span>Students</span>
+</a>
+
+<a href="{{ url_for('courses') }}" class="nav-item">
+    <i class="fa-solid fa-book-open"></i>
+    <span>Courses</span>
+</a>
+<a href="{{ url_for('attendance') }}" class="nav-item">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Attendance</span>
+</a>
+
+<a href="{{ url_for('marks') }}" class="nav-item">
+    <i class="fa-solid fa-square-poll-vertical"></i>
+    <span>Marks & Results</span>
+</a>
+
+<a href="{{ url_for('reports') }}" class="nav-item">
+    <i class="fa-solid fa-chart-line"></i>
+    <span>Reports & Analytics</span>
+</a>
+<a href="{{ url_for('manage_teacher_assignments') }}" class="nav-item">
+    <i class="fa-solid fa-chalkboard-teacher"></i>
+    <span>Teacher Assignments</span>
+</a>
+</nav>
+
+<div class="sidebar-bottom">
+
+<div class="sidebar-help">
+
+<div class="help-icon">
+<i class="fa-solid fa-circle-info"></i>
+</div>
+<span>Need Help?</span> <a href="#">Contact Support</a>
+
+</div>
+
+<a href="{{ url_for('logout') }}" class="logout-btn">
+<i class="fa-solid fa-right-from-bracket"></i>
+<span>Logout</span>
+</a>
+
+</div>
+
+</aside>
+
+<main class="main-content">
+
+<header class="topbar">
+
+<div class="mobile-menu">
+<i class="fa-solid fa-bars"></i>
+</div>
+
+<div class="page-title">
+
+<h1>Dashboard</h1>
+
+<p>
+Overview of your student management system
+</p>
+
+</div>
+
+<div class="topbar-right">
+
+<button class="icon-button">
+<i class="fa-regular fa-bell"></i>
+</button>
+
+<div class="profile">
+
+<div class="profile-avatar">
+A
+</div>
+
+<div class="profile-info">
+<strong>Administrator</strong>
+<span>System Admin</span>
+</div>
+
+<i class="fa-solid fa-chevron-down profile-arrow"></i>
+
+</div>
+
+</div>
+
+</header>
+
+<div class="content">
+
+<section class="welcome-section">
+
+<div class="welcome-content">
+
+<span class="welcome-label">
+WELCOME BACK
+</span>
+
+<h2>
+Manage your students efficiently.
+</h2>
+
+<p>
+Keep track of students, courses, attendance
+and academic performance from one centralized
+platform.
+</p>
+
+</div>
+
+<div class="welcome-icon">
+
+<i class="fa-solid fa-graduation-cap"></i>
+
+</div>
+
+</section>
+
+<section class="stats-grid">
+
+<div class="stat-card">
+
+<div class="stat-top">
+
+<div class="stat-icon students-icon">
+<i class="fa-solid fa-user-graduate"></i>
+</div>
+
+<span class="stat-label">
+STUDENTS
+</span>
+
+</div>
+
+<div class="stat-value">
+0
+</div>
+
+<div class="stat-bottom">
+<span>No records yet</span>
+</div>
+
+</div>
+
+<div class="stat-card">
+
+<div class="stat-top">
+
+<div class="stat-icon attendance-icon">
+<i class="fa-solid fa-calendar-check"></i>
+</div>
+
+<span class="stat-label">
+ATTENDANCE
+</span>
+
+</div>
+
+<div class="stat-value">
+—
+</div>
+
+<div class="stat-bottom">
+<span>Data will appear after setup</span>
+</div>
+
+</div>
+
+<div class="stat-card">
+
+<div class="stat-top">
+
+<div class="stat-icon courses-icon">
+<i class="fa-solid fa-book-open"></i>
+</div>
+
+<span class="stat-label">
+COURSES
+</span>
+
+</div>
+
+<div class="stat-value">
+1
+</div>
+
+<div class="stat-bottom">
+<span>No courses added yet</span>
+</div>
+
+</div>
+
+<div class="stat-card">
+
+<div class="stat-top">
+
+<div class="stat-icon performance-icon">
+<i class="fa-solid fa-chart-line"></i>
+</div>
+
+<span class="stat-label">
+PERFORMANCE
+</span>
+
+</div>
+
+<div class="stat-value">
+—
+</div>
+
+<div class="stat-bottom">
+<span>No marks available</span>
+</div>
+
+</div>
+
+</section>
+
+<section class="dashboard-grid">
+
+<div class="dashboard-card">
+
+<div class="card-header">
+
+<div>
+
+<h3>
+Attendance Overview
+</h3>
+
+<p>
+Attendance information will appear here
+</p>
+
+</div>
+
+<button class="more-button">
+
+<i class="fa-solid fa-ellipsis"></i>
+
+</button>
+
+</div>
+
+<div class="empty-dashboard">
+
+<div class="empty-icon">
+
+<i class="fa-solid fa-calendar-xmark"></i>
+
+</div>
+
+<h4>
+No attendance data
+</h4>
+
+<p>
+Attendance records will be displayed
+here once they are added.
+</p>
+
+</div>
+
+</div>
+
+<div class="dashboard-card">
+
+<div class="card-header">
+
+<div>
+
+<h3>
+Quick Actions
+</h3>
+
+<p>
+Frequently used options
+</p>
+
+</div>
+
+</div>
+
+<div class="quick-actions">
+
+<a href="#" class="quick-action">
+
+<div class="quick-icon">
+<i class="fa-solid fa-user-plus"></i>
+</div>
+
+<div class="quick-action-text">
+
+<strong>
+Add Student
+</strong>
+
+<span>
+Register a new student
+</span>
+
+</div>
+
+<i class="fa-solid fa-chevron-right arrow"></i>
+
+</a>
+
+<a href="#" class="quick-action">
+
+<div class="quick-icon">
+<i class="fa-solid fa-book"></i>
+</div>
+
+<div class="quick-action-text">
+
+<strong>
+Add Course
+</strong>
+
+<span>
+Create a new course
+</span>
+
+</div>
+
+<i class="fa-solid fa-chevron-right arrow"></i>
+
+</a>
+
+<a href="#" class="quick-action">
+
+<div class="quick-icon">
+<i class="fa-solid fa-calendar-plus"></i>
+</div>
+
+<div class="quick-action-text">
+
+<strong>
+Mark Attendance
+</strong>
+
+<span>
+Record student attendance
+</span>
+
+</div>
+
+<i class="fa-solid fa-chevron-right arrow"></i>
+
+</a>
+
+<a href="#" class="quick-action">
+
+<div class="quick-icon">
+<i class="fa-solid fa-file-lines"></i>
+</div>
+
+<div class="quick-action-text">
+
+<strong>
+View Reports
+</strong>
+
+<span>
+Generate academic reports
+</span>
+
+</div>
+
+<i class="fa-solid fa-chevron-right arrow"></i>
+
+</a>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="dashboard-card recent-students">
+
+<div class="card-header">
+
+<div>
+
+<h3>
+Recent Students
+</h3>
+
+<p>
+Recently added student records
+</p>
+
+</div>
+
+<a href="#" class="view-all">
+
+View All
+
+<i class="fa-solid fa-arrow-right"></i>
+
+</a>
+
+</div>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+STUDENT
+</th>
+
+<th>
+STUDENT ID
+</th>
+
+<th>
+COURSE
+</th>
+
+<th>
+YEAR
+</th>
+
+<th>
+STATUS
+</th>
+
+<th>
+ACTION
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td colspan="6">
+
+<div class="empty-table">
+
+<div class="empty-table-icon">
+
+<i class="fa-solid fa-user-group"></i>
+
+</div>
+
+<strong>
+No students available
+</strong>
+
+<span>
+Student records will appear here
+after they are added.
+</span>
+
+</div>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</div>
+
+</main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

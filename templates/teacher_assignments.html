@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Assignments | EduFlow</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: #f4f6fb;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: 600;
+        }
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #356df3;
+            color: white;
+            cursor: pointer;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5eaf2;
+        }
+        th { background: #f8fafc; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Teacher Class Assignments</h1>
+
+    <div class="panel">
+        <h2>Assign a Class</h2>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="teacher_id">Teacher</label>
+            <select id="teacher_id" name="teacher_id" required>
+                <option value="">Select teacher</option>
+                {% for t in teachers %}
+                    <option value="{{ t.id }}">
+                        {{ t.first_name }} {{ t.last_name }}
+                        ({{ t.teacher_code or t.id }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="course_code">Course</label>
+            <select id="course_code" name="course_code" required>
+                <option value="">Select course</option>
+                {% for c in courses %}
+                    <option value="{{ c.course_code }}">
+                        {{ c.course_name }} ({{ c.course_code }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="academic_year">Academic Year</label>
+            <select id="academic_year" name="academic_year" required>
+                <option value="">Select year</option>
+                {% for y in range(1, 5) %}
+                    <option value="{{ y }}">Year {{ y }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="section">Section</label>
+            <select id="section" name="section" required>
+                <option value="">Select section</option>
+                {% for s in ['A', 'B', 'C', 'D'] %}
+                    <option value="{{ s }}">Section {{ s }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Save Assignment</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Existing Assignments</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Teacher</th>
+                        <th>Course</th>
+                        <th>Academic Year</th>
+                        <th>Section</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assignments %}
+                        <tr>
+                            <td>{{ a.first_name }} {{ a.last_name }}</td>
+                            <td>{{ a.course_name }} ({{ a.course_code }})</td>
+                            <td>{{ a.academic_year }}</td>
+                            <td>{{ a.section }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">No assignments created yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

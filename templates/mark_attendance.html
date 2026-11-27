@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance | EduFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="logo-text">
+                <h2>EduFlow</h2>
+                <span>Student Management</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-title">MAIN MENU</p>
+
+            <a href="{{ url_for('dashboard') }}" class="nav-item">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('students') }}" class="nav-item">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>Students</span>
+            </a>
+
+            <a href="{{ url_for('courses') }}" class="nav-item">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Courses</span>
+            </a>
+
+            <a href="{{ url_for('attendance') }}" class="nav-item active">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="page-title">
+                <h1>Mark Attendance</h1>
+                <p>Record attendance for your students</p>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section class="dashboard-card">
+
+                <div class="card-header">
+                    <div>
+                        <h3>Attendance Register</h3>
+                        <p>Select a status for every student</p>
+                    </div>
+                </div>
+
+                <form method="GET"
+                      action="{{ url_for('mark_attendance') }}"
+                      class="attendance-filter">
+
+                    <label for="date">Attendance Date</label>
+
+                    <input type="date"
+                           id="date"
+                           name="date"
+                           value="{{ selected_date }}"
+                           required>
+
+                    <button type="submit">Load Date</button>
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('mark_attendance') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="date"
+                           value="{{ selected_date }}">
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STUDENT ID</th>
+                                    <th>STUDENT NAME</th>
+                                    <th>COURSE</th>
+                                    <th>ATTENDANCE STATUS</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ student.student_id }}</td>
+
+                                    <td>
+                                        {{ student.first_name }}
+                                        {{ student.last_name }}
+                                    </td>
+
+                                    <td>{{ student.course or "-" }}</td>
+
+                                    <td>
+                                        <select name="status_{{ student.id }}"
+                                                required>
+
+                                            <option value="Present"
+                                                {% if student.status == 'Present' or not student.status %}
+                                                selected
+                                                {% endif %}>
+                                                Present
+                                            </option>
+
+                                            <option value="Absent"
+                                                {% if student.status == 'Absent' %}
+                                                selected
+                                                {% endif %}>
+                                                Absent
+                                            </option>
+
+                                            <option value="Late"
+                                                {% if student.status == 'Late' %}
+                                                selected
+                                                {% endif %}>
+                                                Late
+                                            </option>
+
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4">No students available. Add students first.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if students %}
+                    <div style="margin-top: 20px; display: flex; gap: 12px;">
+                        <button type="submit" class="login-button">
+                            <i class="fa-solid fa-check"></i>
+                            Save Attendance
+                        </button>
+
+                        <a href="{{ url_for('attendance', date=selected_date) }}">
+                            Cancel
+                        </a>
+                    </div>
+                    {% endif %}
+
+                </form>
+
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

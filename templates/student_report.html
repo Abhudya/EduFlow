@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Report | EduFlow</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .stat {
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 9px;
+        }
+
+        .stat p { color: #64748b; margin: 0 0 8px; }
+        .stat strong { font-size: 23px; }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf2;
+        }
+
+        th { background: #f8fafc; }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #356df3;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 700px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="btn" href="{{ url_for('reports') }}">← Back to Reports</a>
+
+    <div class="panel">
+        <h1>Student Report</h1>
+        <p><strong>Name:</strong>
+            {{ student.first_name }} {{ student.last_name }}</p>
+        <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+        <p><strong>Email:</strong> {{ student.email }}</p>
+        <p><strong>Course:</strong> {{ student.course }}</p>
+        <p><strong>Academic Year:</strong> {{ student.year }}</p>
+        <p><strong>Section:</strong> {{ student.section }}</p>
+    </div>
+
+    <div class="panel">
+        <h2>Attendance Summary</h2>
+
+        <div class="stats">
+            <div class="stat">
+                <p>Total Records</p>
+                <strong>{{ total_days }}</strong>
+            </div>
+            <div class="stat">
+                <p>Present</p>
+                <strong>{{ present_days }}</strong>
+            </div>
+            <div class="stat">
+                <p>Absent</p>
+                <strong>{{ absent_days }}</strong>
+            </div>
+            <div class="stat">
+                <p>Attendance</p>
+                <strong>{{ attendance_percentage }}%</strong>
+            </div>
+        </div>
+
+        <p>Late records: {{ late_days }}</p>
+    </div>
+
+    <div class="panel">
+        <h2>Attendance History</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for a in attendance_records %}
+                    <tr>
+                        <td>{{ a.attendance_date }}</td>
+                        <td>{{ a.status }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="2">No attendance records.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Marks and Results</h2>
+        <p>
+            Combined marks percentage:
+            <strong>{{ average_percentage }}%</strong>
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Exam</th>
+                        <th>Obtained</th>
+                        <th>Maximum</th>
+                        <th>Percentage</th>
+                        <th>Exam Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for m in marks_records %}
+                    <tr>
+                        <td>{{ m.course_code }} - {{ m.course_name }}</td>
+                        <td>{{ m.exam_name }}</td>
+                        <td>{{ m.marks_obtained }}</td>
+                        <td>{{ m.max_marks }}</td>
+                        <td>{{ m.percentage }}%</td>
+                        <td>{{ m.exam_date or '-' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">No marks records.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

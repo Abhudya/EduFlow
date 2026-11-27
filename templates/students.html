@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Students - EduFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/students.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Students</h1>
+        <a href="{{ url_for('students') }}" class="nav-item">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Students</span>
+        </a>
+        <a href="{{ url_for('add_student') }}" class="add-student-button">
+            <i class="fa-solid fa-plus"></i> Add Student
+        </a>
+        
+    </div>
+
+    {% if students %}
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Year</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for student in students %}
+        <tr>
+            <td>{{ student.student_id }}</td>
+            <td>{{ student.first_name }} {{ student.last_name }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.course }}</td>
+            <td>{{ student.year }}</td>
+            <td>
+                <a href="{{ url_for('edit_student', id=student.id) }}">
+    Edit
+</a>
+<a href="{{ url_for('assign_course', student_id=student.id) }}">
+    Assign Course
+</a>
+                <form action="{{ url_for('delete_student', id=student.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty">
+        <h2>No Students Found</h2>
+        <p>Add your first student to get started.</p>
+    </div>
+    {% endif %}
+<form method="GET" action="{{ url_for('students') }}"
+      class="student-search-form">
+
+    <input
+        type="search"
+        name="search"
+        placeholder="Search name, Student ID or email"
+        value="{{ search|default('') }}"
+    >
+
+    <select name="course">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+            <option value="{{ c.course_code }}"
+                {% if selected_course == c.course_code %}
+                    selected
+                {% endif %}>
+                {{ c.course_name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="year">
+        <option value="">All Academic Years</option>
+        {% for y in range(1, 5) %}
+            <option value="{{ y }}"
+                {% if selected_year|string == y|string %}
+                    selected
+                {% endif %}>
+                Year {{ y }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="section">
+        <option value="">All Sections</option>
+        {% for s in ['A', 'B', 'C', 'D'] %}
+            <option value="{{ s }}"
+                {% if selected_section == s %}
+                    selected
+                {% endif %}>
+                Section {{ s }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Search / Filter</button>
+
+    <a href="{{ url_for('students') }}">Clear</a>
+</form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard | EduFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f4f6fb;
+            color: #263449;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header, .stats, .class-grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .header {
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-bottom: 25px;
+        }
+
+        .class-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 23px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.04);
+        }
+
+        .muted { color: #64748b; }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .class-card h3 { margin-top: 0; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #356df3;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-secondary { background: #475569; }
+
+        .empty {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 14px; }
+            .header, .stats, .class-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header class="header">
+        <div>
+            <h1>Teacher Dashboard</h1>
+            <p class="muted">
+                Welcome, {{ teacher.first_name }} {{ teacher.last_name }}
+            </p>
+        </div>
+
+        <a class="btn btn-secondary"
+           href="{{ url_for('logout') }}">Logout</a>
+    </header>
+
+    <section class="stats">
+        <div class="card">
+            <div class="muted">Assigned Classes</div>
+            <div class="stat-number">{{ total_classes }}</div>
+        </div>
+
+        <div class="card">
+            <div class="muted">Students in Assigned Classes</div>
+            <div class="stat-number">{{ total_students }}</div>
+        </div>
+    </section>
+
+    <h2>My Assigned Classes</h2>
+
+    {% if classes %}
+        <section class="class-grid">
+            {% for class_item in classes %}
+                <article class="card class-card">
+                    <h3>{{ class_item.course_name }}</h3>
+
+                    <p>
+                        <strong>Course Code:</strong>
+                        {{ class_item.course_code }}
+                    </p>
+
+                    <p>
+                        <strong>Academic Year:</strong>
+                        {{ class_item.academic_year }}
+                    </p>
+
+                    <p>
+                        <strong>Section:</strong>
+                        {{ class_item.section }}
+                    </p>
+
+                    <p>
+                        <strong>Students:</strong>
+                        {{ class_item.student_count }}
+                    </p>
+
+                    <div class="actions">
+                        <a class="btn"
+                           href="{{ url_for(
+                               'attendance',
+                               course=class_item.course_code,
+                               year=class_item.academic_year,
+                               section=class_item.section
+                           ) }}">
+                            Take Attendance
+                        </a>
+
+                        <a class="btn btn-secondary"
+                           href="{{ url_for(
+                               'teacher_class_marks',
+                               course=class_item.course_code,
+                               year=class_item.academic_year,
+                               section=class_item.section
+                           ) }}">
+                            View Class Marks
+                        </a>
+                        <a class="btn"
+                            href="{{ url_for(
+                                'add_marks',
+                                course_id=class_item.course_code
+                            ) }}">
+                                Upload Marks
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <div class="empty">
+            No classes have been assigned to your account yet.
+            Please contact the administrator.
+        </div>
+    {% endif %}
+
+</div>
+</body>
+</html>

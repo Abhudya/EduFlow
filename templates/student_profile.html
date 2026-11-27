@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EduFlow | My Profile</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+
+            <div>
+                <h2>EduFlow</h2>
+                <span>Student Portal</span>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-title">MY PORTAL</p>
+
+            <a href="{{ url_for('student_profile') }}"
+               class="nav-item active">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{{ url_for('student_courses_page') }}"class="nav-item">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Courses</span>
+            </a>
+
+            <a href="{{ url_for('student_attendance') }}"
+                class="nav-item">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('student_results') }}" class="nav-item">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <span>Marks &amp; Results</span>
+            </a>
+            <a href="{{ url_for('student_change_password') }}" class="nav-item">
+                <i class="fa-solid fa-lock"></i>
+                <span>Change Password</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="{{ url_for('logout') }}"
+               class="nav-item logout-item">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h3>My Profile</h3>
+                <span>Student information</span>
+            </div>
+
+        </header>
+
+
+        <section class="page-content">
+
+            <div class="welcome-section">
+
+                <div>
+
+                    <h1>
+                        Welcome, {{ student.first_name }} 👋
+                    </h1>
+
+                    <p>
+                        View your personal and academic information.
+                    </p>
+
+                </div>
+
+                <div class="welcome-icon">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+
+            </div>
+            
+            <!-- Student Summary Cards -->
+            <div class="stats-grid">
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Total Classes</p>
+                            <h2>{{ attendance.total_classes }}</h2>
+                        </div>
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Present</p>
+                            <h2>{{ attendance.present }}</h2>
+                        </div>
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Attendance</p>
+                            <h2>{{ attendance_percentage }}%</h2>
+                        </div>
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                </div>
+
+    <div class="dashboard-card">
+        <div class="card-header">
+            <div>
+                <p>Marks Average</p>
+                <h2>{{ marks_percentage }}%</h2>
+                <small>{{ marks_summary.exams_taken }} exams recorded</small>
+            </div>
+            <i class="fa-solid fa-square-poll-vertical"></i>
+        </div>
+    </div>
+
+</div>
+
+
+            <div class="dashboard-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Personal Information</h2>
+                        <p>Your registered student details</p>
+                    </div>
+
+                    <i class="fa-solid fa-id-card"></i>
+
+                </div>
+
+
+                <div class="overview-list">
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-id-badge"></i>
+                            Student ID
+                        </div>
+
+                        <strong>
+                            {{ student.student_id }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-user"></i>
+                            Name
+                        </div>
+
+                        <strong>
+                            {{ student.first_name }}
+                            {{ student.last_name }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-envelope"></i>
+                            Email
+                        </div>
+
+                        <strong>
+                            {{ student.email }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-phone"></i>
+                            Phone
+                        </div>
+
+                        <strong>
+                            {{ student.phone or "Not provided" }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-book"></i>
+                            Course
+                        </div>
+
+                        <strong>
+                            {{ student.course }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            Year
+                        </div>
+
+                        <strong>
+                            {{ student.year }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-users"></i>
+                            Section
+                        </div>
+
+                        <strong>
+                            {{ student.section }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-calendar"></i>
+                            Joining Year
+                        </div>
+
+                        <strong>
+                            {{ student.joining_year }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-venus-mars"></i>
+                            Gender
+                        </div>
+
+                        <strong>
+                            {{ student.gender or "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-cake-candles"></i>
+                            Date of Birth
+                        </div>
+                        <strong>
+                            {{ student.date_of_birth or "Not provided" }}
+                        </strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                            Registered On
+                        </div>
+                        <strong>
+                            {{ student.created_at.strftime('%d %b %Y') if student.created_at else "Not available" }}
+                        </strong>
+                    </div>
+
+
+                    <div class="overview-item">
+                        <div class="overview-label">
+                            <i class="fa-solid fa-location-dot"></i>
+                            Address
+                        </div>
+
+                        <strong>
+                            {{ student.address or "Not provided" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

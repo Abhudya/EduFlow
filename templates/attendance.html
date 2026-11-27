@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | EduFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f4f6fb;
+            color: #263449;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 28px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 24px rgba(0,0,0,.06);
+        }
+
+        h1 { margin-top: 0; }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        button, .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #356df3;
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 26px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5eaf2;
+            text-align: left;
+        }
+
+        th { background: #f8fafc; }
+
+        .status-select { min-width: 120px; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            margin-top: 24px;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 8px;
+            color: #64748b;
+        }
+
+        @media (max-width: 750px) {
+            body { padding: 12px; }
+            .container { padding: 18px; }
+            .filters { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 450px) {
+            .filters { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Attendance Management</h1>
+    <p>Select a course, academic year, section and date.</p>
+
+    <form method="GET" action="{{ url_for('attendance') }}">
+        <div class="filters">
+            <div>
+                <label for="course">Course</label>
+                <select id="course" name="course" required>
+                    <option value="">Select course</option>
+                    {% for c in courses %}
+                        <option value="{{ c.course_code }}"
+                            {% if selected_course == c.course_code %}
+                                selected
+                            {% endif %}>
+                            {{ c.course_name }} ({{ c.course_code }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="year">Academic Year</label>
+                <select id="year" name="year" required>
+                    <option value="">Select year</option>
+                    {% for y in range(1, 5) %}
+                        <option value="{{ y }}"
+                            {% if selected_year|string == y|string %}
+                                selected
+                            {% endif %}>
+                            Year {{ y }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="section">Section</label>
+                <select id="section" name="section" required>
+                    <option value="">Select section</option>
+                    {% for s in ['A', 'B', 'C', 'D'] %}
+                        <option value="{{ s }}"
+                            {% if selected_section == s %}
+                                selected
+                            {% endif %}>
+                            Section {{ s }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="attendance_date">Date</label>
+                <input type="date"
+                       id="attendance_date"
+                       name="attendance_date"
+                       value="{{ attendance_date }}"
+                       required>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Load Students</button>
+        </div>
+    </form>
+
+    {% if selected_course and selected_year and selected_section %}
+        {% if students %}
+            <h2>Student Attendance</h2>
+
+            <p>
+                Course: {{ selected_course }} |
+                Year: {{ selected_year }} |
+                Section: {{ selected_section }} |
+                Date: {{ attendance_date }}
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('mark_attendance') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input type="hidden" name="course"
+                       value="{{ selected_course }}">
+                <input type="hidden" name="year"
+                       value="{{ selected_year }}">
+                <input type="hidden" name="section"
+                       value="{{ selected_section }}">
+                <input type="hidden" name="attendance_date"
+                       value="{{ attendance_date }}">
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Attendance Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td>{{ student.student_id }}</td>
+                                    <td>
+                                        {{ student.first_name }}
+                                        {{ student.last_name }}
+                                    </td>
+                                    <td>
+                                        <select class="status-select"
+                                                name="status_{{ student.id }}"
+                                                required>
+                                            <option value="Present"
+                                                {% if student.status == 'Present' %}
+                                                    selected
+                                                {% endif %}>
+                                                Present
+                                            </option>
+                                            <option value="Absent"
+                                                {% if student.status == 'Absent' %}
+                                                    selected
+                                                {% endif %}>
+                                                Absent
+                                            </option>
+                                            <option value="Late"
+                                                {% if student.status == 'Late' %}
+                                                    selected
+                                                {% endif %}>
+                                                Late
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="actions">
+                    <button type="submit">Save Attendance</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="empty">
+                No students found for the selected course, year and section.
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+</body>
+</html>

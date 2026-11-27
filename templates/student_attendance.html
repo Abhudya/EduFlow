@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow | Attendance</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h2>EduFlow</h2>
+                <span>Student Portal</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-title">MY PORTAL</p>
+
+            <a href="{{ url_for('student_profile') }}" class="nav-item">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{{ url_for('student_courses_page') }}" class="nav-item">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Courses</span>
+            </a>
+
+            <a href="{{ url_for('student_attendance') }}"
+               class="nav-item active">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('student_results') }}" class="nav-item">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <span>Marks &amp; Results</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="nav-item logout-item">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h3>Attendance</h3>
+                <span>Your attendance record</span>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="welcome-section">
+                <div>
+                    <h1>My Attendance</h1>
+                    <p>Track your attendance and review daily records.</p>
+                </div>
+                <div class="welcome-icon">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+            </div>
+
+            <!-- Attendance summary -->
+            <div class="stats-grid">
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Total Records</p>
+                            <h2>{{ summary.total_classes }}</h2>
+                        </div>
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Present</p>
+                            <h2>{{ summary.present }}</h2>
+                        </div>
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Absent</p>
+                            <h2>{{ summary.absent }}</h2>
+                        </div>
+                        <i class="fa-solid fa-user-xmark"></i>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <p>Late</p>
+                            <h2>{{ summary.late }}</h2>
+                        </div>
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Overall attendance percentage -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Attendance Percentage</h2>
+                        <p>Based on all recorded attendance entries</p>
+                    </div>
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+
+                <h1>{{ summary.percentage }}%</h1>
+
+                <div style="background:#e5e7eb; height:10px; border-radius:8px; overflow:hidden;">
+                    <div style="background:#16a34a; height:10px; width:{{ summary.percentage }}%; max-width:100%;"></div>
+                </div>
+            </div>
+
+            <!-- Month filter -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Attendance History</h2>
+                        <p>View dates and attendance status</p>
+                    </div>
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+
+                <form method="GET"
+                      action="{{ url_for('student_attendance') }}"
+                      style="display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-bottom:20px;">
+
+                    <div>
+                        <label for="month">Filter by month</label><br>
+                        <input type="month"
+                               id="month"
+                               name="month"
+                               value="{{ selected_month }}"
+                               style="padding:10px; margin-top:6px;">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Filter
+                    </button>
+
+                    <a href="{{ url_for('student_attendance') }}"
+                       class="btn">
+                        Clear
+                    </a>
+                </form>
+
+                {% if records %}
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left; padding:12px;">Date</th>
+                                <th style="text-align:left; padding:12px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td style="padding:12px;">
+                                    {{ record.attendance_date.strftime('%d %b %Y') }}
+                                </td>
+                                <td style="padding:12px;">
+                                    {% if record.status == 'Present' %}
+                                        <span style="color:#15803d; font-weight:600;">
+                                            Present
+                                        </span>
+                                    {% elif record.status == 'Absent' %}
+                                        <span style="color:#dc2626; font-weight:600;">
+                                            Absent
+                                        </span>
+                                    {% else %}
+                                        <span style="color:#b45309; font-weight:600;">
+                                            Late
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p>No attendance records found{% if selected_month %} for this month{% endif %}.</p>
+                {% endif %}
+            </div>
+
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

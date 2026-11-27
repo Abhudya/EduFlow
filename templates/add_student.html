@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student | EduFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f4f6fb;
+            color: #202b3c;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .student-container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 32px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(30, 41, 59, 0.07);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            font-size: 34px;
+            color: #202b3c;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #344258;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: #263449;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #477df5;
+            box-shadow: 0 0 0 3px rgba(71, 125, 245, 0.13);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .info-box,
+        .success-box,
+        .error-box {
+            padding: 15px 18px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+
+        .success-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .success-box h3 {
+            margin: 0 0 10px;
+        }
+
+        .success-box p {
+            margin: 6px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #356df3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2458d8;
+        }
+
+        .btn-secondary {
+            background: #e9edf5;
+            color: #344258;
+        }
+
+        .btn-secondary:hover {
+            background: #dce3ee;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 14px;
+            }
+
+            .student-container {
+                padding: 20px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="student-container">
+
+    <header class="page-header">
+        <h1>👤 Add Student</h1>
+        <p>Enter the student's personal and academic information.</p>
+    </header>
+
+    {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-box">
+            <h3>{{ success }}</h3>
+
+            {% if generated_student_id %}
+                <p>
+                    <strong>Student ID:</strong>
+                    {{ generated_student_id }}
+                </p>
+            {% endif %}
+
+            {% if generated_username %}
+                <p>
+                    <strong>Username:</strong>
+                    {{ generated_username }}
+                </p>
+            {% endif %}
+
+            {% if generated_password %}
+                <p>
+                    <strong>Temporary Password:</strong>
+                    <span id="generatedPassword">{{ generated_password }}</span>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="copyPassword()">
+                        Copy
+                    </button>
+                </p>
+                <p>Share these credentials securely with the student.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="info-box">
+        <strong>Automatic account creation:</strong>
+        The Student ID, username and temporary password will be
+        generated when the student is registered.
+    </div>
+
+    <form method="POST" action="{{ url_for('add_student') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="first_name">First Name *</label>
+                <input type="text"
+                       id="first_name"
+                       name="first_name"
+                       placeholder="Enter first name"
+                       value="{{ request.form.get('first_name', '') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="last_name">Last Name *</label>
+                <input type="text"
+                       id="last_name"
+                       name="last_name"
+                       placeholder="Enter last name"
+                       value="{{ request.form.get('last_name', '') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="student@example.com"
+                       value="{{ request.form.get('email', '') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel"
+                       id="phone"
+                       name="phone"
+                       placeholder="Enter phone number"
+                       value="{{ request.form.get('phone', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="joining_year">Joining Year *</label>
+                <select id="joining_year"
+                        name="joining_year"
+                        required>
+                    <option value="">Select joining year</option>
+                    {% for year in range(2024, 2031) %}
+                        <option value="{{ year }}"
+                            {% if request.form.get('joining_year', '')|string == year|string %}
+                                selected
+                            {% endif %}>
+                            {{ year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="course">Course *</label>
+                <select id="course" name="course" required>
+                    <option value="">Select Course</option>
+
+                    {% for course in courses %}
+                        <option value="{{ course.course_code }}"
+                            {% if request.form.get('course', '') == course.course_code %}
+                                selected
+                            {% endif %}>
+                            {{ course.course_name }} ({{ course.course_code }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="year">Current Academic Year *</label>
+                <select id="year" name="year" required>
+                    <option value="">Select academic year</option>
+                    {% for year in range(1, 5) %}
+                        <option value="{{ year }}"
+                            {% if request.form.get('year', '')|string == year|string %}
+                                selected
+                            {% endif %}>
+                            Year {{ year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="section">Section *</label>
+                <select id="section" name="section" required>
+                    <option value="">Select section</option>
+                    {% for section in ['A', 'B', 'C', 'D'] %}
+                        <option value="{{ section }}"
+                            {% if request.form.get('section', '') == section %}
+                                selected
+                            {% endif %}>
+                            Section {{ section }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="date_of_birth">Date of Birth</label>
+                <input type="date"
+                       id="date_of_birth"
+                       name="date_of_birth"
+                       value="{{ request.form.get('date_of_birth', '') }}">
+            </div>
+
+            <div class="form-group full-width">
+                <label for="address">Address</label>
+                <textarea id="address"
+                          name="address"
+                          placeholder="Enter student's address">{{ request.form.get('address', '') }}</textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Add Student
+            </button>
+
+            <a href="{{ url_for('students') }}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    function copyPassword() {
+        const password =
+            document.getElementById("generatedPassword").textContent;
+
+        navigator.clipboard.writeText(password)
+            .then(() => alert("Temporary password copied."))
+            .catch(() => alert("Could not copy. Please copy it manually."));
+    }
+</script>
+
+</body>
+</html>

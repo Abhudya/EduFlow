@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Marks | EduFlow</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            padding: 25px;
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+            color: #263449;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5eaf2;
+        }
+        th { background: #f8fafc; }
+        .btn {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #356df3;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Class Marks</h1>
+    <p>
+        Course: {{ course }} |
+        Academic Year: {{ year }} |
+        Section: {{ section }}
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Exam</th>
+                    <th>Obtained</th>
+                    <th>Maximum</th>
+                    <th>Percentage</th>
+                    <th>Exam Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.student_code }}</td>
+                    <td>{{ r.first_name }} {{ r.last_name }}</td>
+                    <td>{{ r.exam_name or '-' }}</td>
+                    <td>{{ r.marks_obtained if r.marks_obtained is not none else '-' }}</td>
+                    <td>{{ r.max_marks if r.max_marks is not none else '-' }}</td>
+                    <td>{{ (r.percentage|string + '%') if r.percentage is not none else '-' }}</td>
+                    <td>{{ r.exam_date or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No students found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        <a class="btn" href="{{ url_for('teacher_dashboard') }}">
+            Back to Dashboard
+        </a>
+    </p>
+</div>
+</body>
+</html>

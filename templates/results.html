@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Results | EduFlow</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202938;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header, .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        h1, h2 { margin-top: 0; }
+
+        .muted { color: #667085; }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .summary .card { margin: 0; }
+
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th { background: #f8fafc; }
+
+        .pass { color: #15803d; font-weight: bold; }
+        .fail { color: #b91c1c; font-weight: bold; }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .back, .print-button { display: none; }
+            .header, .card { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back" href="javascript:history.back()">← Back</a>
+
+    <header class="header">
+        <div>
+            <h1>Student Results</h1>
+            <p class="muted">EduFlow Student Management System</p>
+        </div>
+
+        <button class="print-button" onclick="window.print()">
+            Print Results
+        </button>
+    </header>
+
+    <section class="card">
+        <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+
+        <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+        <p><strong>Course:</strong> {{ student.course }}</p>
+        <p><strong>Academic Year:</strong> {{ student.year }}</p>
+        <p><strong>Section:</strong> {{ student.section }}</p>
+    </section>
+
+    <section class="summary">
+        <div class="card">
+            <div class="muted">Total Marks</div>
+            <div class="value">
+                {{ total_obtained }} / {{ total_maximum }}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="muted">Overall Percentage</div>
+            <div class="value">{{ overall_percentage }}%</div>
+        </div>
+
+        <div class="card">
+            <div class="muted">Overall Grade</div>
+            <div class="value">{{ overall_grade }}</div>
+        </div>
+
+        <div class="card">
+            <div class="muted">Overall Status</div>
+            <div class="value {{ 'pass' if overall_status == 'Pass' else 'fail' }}">
+                {{ overall_status if results else 'Pending' }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Exam-wise Results</h2>
+
+        {% if results %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Exam</th>
+                        <th>Obtained</th>
+                        <th>Maximum</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.course_name }}</td>
+                        <td>{{ result.exam_name }}</td>
+                        <td>{{ result.marks_obtained }}</td>
+                        <td>{{ result.max_marks }}</td>
+                        <td>{{ result.percentage }}%</td>
+                        <td>{{ result.grade }}</td>
+                        <td class="{{ 'pass' if result.status == 'Pass' else 'fail' }}">
+                            {{ result.status }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="muted">
+            No marks have been uploaded for this student yet.
+        </p>
+        {% endif %}
+    </section>
+
+</div>
+</body>
+</html>

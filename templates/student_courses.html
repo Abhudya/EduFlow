@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow | My Courses</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h2>EduFlow</h2>
+                <span>Student Portal</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-title">MY PORTAL</p>
+
+            <a href="{{ url_for('student_profile') }}" class="nav-item">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="{{ url_for('student_courses_page') }}"
+               class="nav-item active">
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Courses</span>
+            </a>
+
+            <a href="{{ url_for('student_attendance') }}" class="nav-item">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="{{ url_for('student_results') }}"
+               class="nav-item">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <span>Marks & Results</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}"
+               class="nav-item logout-item">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h3>My Courses</h3>
+                <span>Your assigned courses</span>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="welcome-section">
+                <div>
+                    <h1>My Courses</h1>
+                    <p>View the subjects assigned to your account.</p>
+                </div>
+                <div class="welcome-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Enrolled Courses</h2>
+                        <p>{{ courses|length }} course(s) assigned</p>
+                    </div>
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+
+                {% if courses %}
+                    <div class="overview-list">
+                        {% for course in courses %}
+                            <div class="overview-item">
+                                <div>
+                                    <div class="overview-label">
+                                        <i class="fa-solid fa-book"></i>
+                                        {{ course.course_code }}
+                                    </div>
+                                    <strong>{{ course.course_name }}</strong>
+                                    <p>
+                                        Department:
+                                        {{ course.department or "Not specified" }}
+                                    </p>
+                                    <p>
+                                        Duration:
+                                        {{ course.duration or "Not specified" }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No courses have been assigned to you yet.</p>
+                {% endif %}
+            </div>
+
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow | Courses</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202438;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #171b2e;
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 8px;
+            color: #c7cada;
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #343b59;
+            color: white;
+        }
+
+        .nav-item i {
+            width: 25px;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 18px #17203a0a;
+        }
+
+        .heading {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .muted {
+            color: #777f92;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th {
+            color: #777f92;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 8px;
+            background: #5265e8;
+            color: white;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: #eef0ff;
+            color: #5265e8;
+        }
+
+        .btn-delete {
+            background: #fff0f0;
+            color: #d63c3c;
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+            }
+
+            .nav-item span {
+                display: none;
+            }
+
+            .main {
+                margin-left: 65px;
+                padding: 18px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">EduFlow</div>
+
+    <a href="{{ url_for('dashboard') }}" class="nav-item">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{{ url_for('students') }}" class="nav-item">
+        <i class="fa-solid fa-user-graduate"></i>
+        <span>Students</span>
+    </a>
+
+    <a href="{{ url_for('courses') }}" class="nav-item active">
+        <i class="fa-solid fa-book-open"></i>
+        <span>Courses</span>
+    </a>
+
+    <a href="{{ url_for('attendance') }}" class="nav-item">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>Attendance</span>
+    </a>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div>
+            <h1 class="heading">Courses</h1>
+            <p class="muted">Manage your academic courses.</p>
+        </div>
+
+    </div>
+<a href="{{ url_for('add_course') }}" class="btn">
+    + Add Course
+</a>
+    <section class="card">
+        <h2>All Courses</h2>
+
+        <div class="table-wrap">
+            <table>
+    <thead>
+        <tr>
+            <th>Course Code</th>
+            <th>Course Name</th>
+            <th>Department</th>
+            <th>Duration</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for course in courses %}
+        <tr>
+            <td>{{ course.course_code }}</td>
+            <td>{{ course.course_name }}</td>
+            <td>{{ course.department or '-' }}</td>
+            <td>{{ course.duration or '-' }}</td>
+            <td>
+                <a href="{{ url_for('edit_course', id=course.id) }}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('delete_course', id=course.id) }}"
+                      style="display:inline"
+                      onsubmit="return confirm('Are you sure you want to delete this course?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No courses found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

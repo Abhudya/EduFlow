@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics | EduFlow</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f4f6fb;
+            color: #263449;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .card, .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .card p {
+            color: #64748b;
+            margin: 0 0 10px;
+        }
+
+        .number {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf2;
+            white-space: nowrap;
+        }
+
+        th { background: #f8fafc; }
+
+        .btn {
+            display: inline-block;
+            padding: 9px 12px;
+            background: #356df3;
+            color: white;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 850px) {
+            .summary { grid-template-columns: repeat(2, 1fr); }
+            body { padding: 14px; }
+        }
+
+        @media (max-width: 450px) {
+            .summary { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Reports & Analytics</h1>
+    <p>Overview of student records and academic performance.</p>
+
+    <div class="summary">
+        <div class="card">
+            <p>Total Students</p>
+            <div class="number">{{ total_students }}</div>
+        </div>
+
+        <div class="card">
+            <p>Total Courses</p>
+            <div class="number">{{ total_courses }}</div>
+        </div>
+
+        <div class="card">
+            <p>Attendance Records</p>
+            <div class="number">{{ total_attendance_records }}</div>
+        </div>
+
+        <div class="card">
+            <p>Marks Records</p>
+            <div class="number">{{ total_marks_records }}</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Student Performance Summary</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Course</th>
+                        <th>Year</th>
+                        <th>Section</th>
+                        <th>Attendance</th>
+                        <th>Average Marks</th>
+                        <th>Exams</th>
+                        <th>Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for s in student_reports %}
+                    <tr>
+                        <td>{{ s.student_id }}</td>
+                        <td>{{ s.first_name }} {{ s.last_name }}</td>
+                        <td>{{ s.course }}</td>
+                        <td>{{ s.year }}</td>
+                        <td>{{ s.section }}</td>
+                        <td>{{ s.attendance_percentage }}%</td>
+                        <td>{{ s.average_percentage }}%</td>
+                        <td>{{ s.exam_count }}</td>
+                        <td>
+                            <a class="btn"
+                               href="{{ url_for('student_report', id=s.id) }}">
+                                View Report
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9">No student records found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
